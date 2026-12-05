@@ -23,7 +23,7 @@ function extractError(err: unknown): string {
   return "An unexpected error occurred.";
 }
 
-export const Route = createFileRoute("/login")({
+export const Route = createFileRoute("/login/")({
   component: LoginPage,
 });
 

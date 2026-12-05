@@ -10,23 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
-import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedQuoteIdRouteImport } from './routes/_authenticated/$quoteId'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedGuessRouteImport } from './routes/_authenticated/guess'
 import { Route as AuthenticatedSearchRouteImport } from './routes/_authenticated/search'
 import { Route as AuthenticatedSubmitRouteImport } from './routes/_authenticated/submit'
+import { Route as LoginIndexRouteImport } from './routes/login/index'
 import { Route as LoginErrorRouteImport } from './routes/login/error'
 import { Route as LoginNothingToSeeHereRouteImport } from './routes/login/nothing-to-see-here'
 
 const AuthenticatedRoute = AuthenticatedRouteImport.update({
   id: '/_authenticated',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const LoginRoute = LoginRouteImport.update({
-  id: '/login',
-  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -59,20 +54,24 @@ const AuthenticatedSubmitRoute = AuthenticatedSubmitRouteImport.update({
   path: '/submit',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const LoginIndexRoute = LoginIndexRouteImport.update({
+  id: '/login/',
+  path: '/login/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginErrorRoute = LoginErrorRouteImport.update({
-  id: '/error',
-  path: '/error',
-  getParentRoute: () => LoginRoute,
+  id: '/login/error',
+  path: '/login/error',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const LoginNothingToSeeHereRoute = LoginNothingToSeeHereRouteImport.update({
-  id: '/nothing-to-see-here',
-  path: '/nothing-to-see-here',
-  getParentRoute: () => LoginRoute,
+  id: '/login/nothing-to-see-here',
+  path: '/login/nothing-to-see-here',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
-  '/login': typeof LoginRouteWithChildren
   '/$quoteId': typeof AuthenticatedQuoteIdRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/guess': typeof AuthenticatedGuessRoute
@@ -80,9 +79,9 @@ export interface FileRoutesByFullPath {
   '/submit': typeof AuthenticatedSubmitRoute
   '/login/error': typeof LoginErrorRoute
   '/login/nothing-to-see-here': typeof LoginNothingToSeeHereRoute
+  '/login/': typeof LoginIndexRoute
 }
 export interface FileRoutesByTo {
-  '/login': typeof LoginRouteWithChildren
   '/$quoteId': typeof AuthenticatedQuoteIdRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/guess': typeof AuthenticatedGuessRoute
@@ -91,11 +90,11 @@ export interface FileRoutesByTo {
   '/login/error': typeof LoginErrorRoute
   '/login/nothing-to-see-here': typeof LoginNothingToSeeHereRoute
   '/': typeof AuthenticatedIndexRoute
+  '/login': typeof LoginIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
-  '/login': typeof LoginRouteWithChildren
   '/_authenticated/$quoteId': typeof AuthenticatedQuoteIdRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/guess': typeof AuthenticatedGuessRoute
@@ -104,12 +103,12 @@ export interface FileRoutesById {
   '/login/error': typeof LoginErrorRoute
   '/login/nothing-to-see-here': typeof LoginNothingToSeeHereRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/login/': typeof LoginIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/login'
     | '/$quoteId'
     | '/admin'
     | '/guess'
@@ -117,9 +116,9 @@ export interface FileRouteTypes {
     | '/submit'
     | '/login/error'
     | '/login/nothing-to-see-here'
+    | '/login/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/login'
     | '/$quoteId'
     | '/admin'
     | '/guess'
@@ -128,10 +127,10 @@ export interface FileRouteTypes {
     | '/login/error'
     | '/login/nothing-to-see-here'
     | '/'
+    | '/login'
   id:
     | '__root__'
     | '/_authenticated'
-    | '/login'
     | '/_authenticated/$quoteId'
     | '/_authenticated/admin'
     | '/_authenticated/guess'
@@ -140,11 +139,14 @@ export interface FileRouteTypes {
     | '/login/error'
     | '/login/nothing-to-see-here'
     | '/_authenticated/'
+    | '/login/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
-  LoginRoute: typeof LoginRouteWithChildren
+  LoginErrorRoute: typeof LoginErrorRoute
+  LoginNothingToSeeHereRoute: typeof LoginNothingToSeeHereRoute
+  LoginIndexRoute: typeof LoginIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -154,13 +156,6 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/login': {
-      id: '/login'
-      path: '/login'
-      fullPath: '/login'
-      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -205,19 +200,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSubmitRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/login/': {
+      id: '/login/'
+      path: '/login'
+      fullPath: '/login/'
+      preLoaderRoute: typeof LoginIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login/error': {
       id: '/login/error'
-      path: '/error'
+      path: '/login/error'
       fullPath: '/login/error'
       preLoaderRoute: typeof LoginErrorRouteImport
-      parentRoute: typeof LoginRoute
+      parentRoute: typeof rootRouteImport
     }
     '/login/nothing-to-see-here': {
       id: '/login/nothing-to-see-here'
-      path: '/nothing-to-see-here'
+      path: '/login/nothing-to-see-here'
       fullPath: '/login/nothing-to-see-here'
       preLoaderRoute: typeof LoginNothingToSeeHereRouteImport
-      parentRoute: typeof LoginRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -244,21 +246,11 @@ const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
   AuthenticatedRouteChildren,
 )
 
-interface LoginRouteChildren {
-  LoginErrorRoute: typeof LoginErrorRoute
-  LoginNothingToSeeHereRoute: typeof LoginNothingToSeeHereRoute
-}
-
-const LoginRouteChildren: LoginRouteChildren = {
-  LoginErrorRoute: LoginErrorRoute,
-  LoginNothingToSeeHereRoute: LoginNothingToSeeHereRoute,
-}
-
-const LoginRouteWithChildren = LoginRoute._addFileChildren(LoginRouteChildren)
-
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
-  LoginRoute: LoginRouteWithChildren,
+  LoginErrorRoute: LoginErrorRoute,
+  LoginNothingToSeeHereRoute: LoginNothingToSeeHereRoute,
+  LoginIndexRoute: LoginIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
