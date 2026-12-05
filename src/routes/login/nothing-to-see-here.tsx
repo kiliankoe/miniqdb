@@ -1,18 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Container, Typography } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 export const Route = createFileRoute("/login/nothing-to-see-here")({
   component: NothingToSeeHerePage,
 });
 
 function NothingToSeeHerePage() {
-  const [isShowingCloseHint, setIsShowingCloseHint] = useState(false);
-
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsShowingCloseHint(true);
-    }, 10_000);
+    // Browsers ignore this for tabs not opened by a script, so the page stays put then.
+    const timer = setTimeout(() => window.close(), 5_000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -25,16 +22,11 @@ function NothingToSeeHerePage() {
         alignItems: "center",
         justifyContent: "center",
         minHeight: "100vh",
-        gap: "20px",
+        gap: 2,
       }}
     >
-      <Typography variant="h4">
-        Please enjoy this GIF of a cute goat.
-      </Typography>
-      <img src="/goat.gif" alt="Goat" width={490} height={498} />
-      {isShowingCloseHint && (
-        <Typography variant="h6">You may now close this tab.</Typography>
-      )}
+      <Typography sx={{ fontSize: "8rem", lineHeight: 1 }}>🤫</Typography>
+      <Typography variant="h5">You were never here.</Typography>
     </Container>
   );
 }
