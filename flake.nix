@@ -29,6 +29,10 @@
           version = (fromTOML (builtins.readFile ./cli/Cargo.toml)).package.version;
           src = ./cli;
           cargoLock.lockFile = ./cli/Cargo.lock;
+          # nixpkgs' cargo setup hook sets AWS_LC_SYS_USE_SYSTEM=1, so
+          # aws-lc-sys (rustls' crypto provider) needs a system AWS-LC.
+          nativeBuildInputs = [ pkgs.pkg-config ];
+          buildInputs = [ pkgs.aws-lc ];
           # The crate's integration tests boot a real PocketBase (downloaded
           # binary + network), which the sandbox forbids; they run via
           # `cargo test` locally and in CI instead.
